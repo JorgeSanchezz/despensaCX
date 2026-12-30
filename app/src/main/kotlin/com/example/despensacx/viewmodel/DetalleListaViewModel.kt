@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.despensacx.data.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -143,6 +145,29 @@ class DetalleListaViewModel @Inject constructor(
             productoDao.setAllSeleccionadoSync(listaId, seleccionado)
             actualizarFechaModificacion(lista)
         }
+    }
+
+    suspend fun construirTextoCompartir(listaId: Long): String = withContext(Dispatchers.IO) {
+        val listaActual = listaDao.getByIdSync(listaId)
+        val prods = productoDao.getProductosByListaSync(listaId)
+        val tiendas = tiendaDao.getAllTiendasSync()
+        val sb = StringBuilder()
+        sb.append("🛒 *").append(listaActual?.nombre ?: "").append("*\n\n")
+
+        val mapa = prods.groupBy { it.tiendaId }
+
+        for (t in tiendas) {
+            mapa[t.id]?.let { productosTienda ->
+                sb.append("📍 *").append(t.nombre).append("*\n")
+                for (p in productosTienda) {
+                    val check = if (p.seleccionado) "[x]" else "[ ]"
+                    val cantStr = if (p.cantidad % 1.0 == 0.0) p.cantidad.toInt().toString() else p.cantidad.toString()
+                    sb.append(check).append(" ").append(cantStr).append("x ").append(p.descripcion).append("\n")
+                }
+                sb.append("\n")
+            }
+        }
+        sb.toString()
     }
 
     private suspend fun actualizarFechaModificacion(lista: ListaEntity?) {

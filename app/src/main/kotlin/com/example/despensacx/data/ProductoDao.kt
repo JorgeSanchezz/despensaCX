@@ -36,6 +36,9 @@ interface ProductoDao {
     @Query("SELECT * FROM productos")
     fun getAllSync(): List<ProductoEntity>
 
+    @Query("SELECT * FROM productos")
+    fun getAllLiveData(): LiveData<List<ProductoEntity>>
+
     @Query("""
         SELECT 
             l.id AS listaId,

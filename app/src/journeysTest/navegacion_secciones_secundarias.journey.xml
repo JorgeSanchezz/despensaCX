@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Navegación entre secciones de DespensaCX">
+    <description>Valida la navegación con Navigation 3 hacia Catálogo, Membresías, Listas Archivadas, Estadísticas y Comparador de Precios regresando correctamente a la pantalla principal.</description>
+    <actions xml:space="preserve">
+        <action>Verify that 'Mis Listas de Compras' is visible</action>
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Gestionar Catálogo'</action>
+        <action>Verify that 'Catálogo de Productos' is visible</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Gestionar Membresías'</action>
+        <action>Verify that 'Membresías' is visible</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Listas Archivadas'</action>
+        <action>Verify that 'Listas Archivadas' is visible</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Estadísticas'</action>
+        <action>Verify that 'Estadísticas Anuales' is visible</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Comparar Precios'</action>
+        <action>Verify that 'Comparador de Precios' is visible</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Verify that 'Mis Listas de Compras' is visible</action>
+    </actions>
+</journey>

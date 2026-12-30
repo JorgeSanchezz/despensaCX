@@ -1,5 +1,6 @@
 package com.example.despensacx.ui.components.tiendas
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,9 +18,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.despensacx.data.TiendaEntity
+import com.example.despensacx.ui.theme.DespensaCXTheme
 
 @Composable
 fun TiendaItem(tienda: TiendaEntity, onEditar: () -> Unit, onEliminar: () -> Unit) {
@@ -134,4 +137,23 @@ fun DialogTienda(
             TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
+}
+
+@Preview(name = "TiendaItem Light", showBackground = true)
+@Preview(name = "TiendaItem Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun TiendaItemPreview() {
+    DespensaCXTheme(dynamicColor = false) {
+        TiendaItem(
+            tienda = TiendaEntity(
+                id = 1L,
+                nombre = "Walmart Express",
+                color = "#2196F3",
+                fechaRegistro = "2026-12-01",
+                orden = 0
+            ),
+            onEditar = {},
+            onEliminar = {}
+        )
+    }
 }

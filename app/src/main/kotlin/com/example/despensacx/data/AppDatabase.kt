@@ -71,7 +71,7 @@ abstract class AppDatabase : RoomDatabase() {
                  * borrar la base de datos del usuario en producción por accidente.
                  */
                 if (BuildConfig.DEBUG) {
-                    builder.fallbackToDestructiveMigration()
+                    builder.fallbackToDestructiveMigration(true)
                 }
 
                 val instance = builder.build()

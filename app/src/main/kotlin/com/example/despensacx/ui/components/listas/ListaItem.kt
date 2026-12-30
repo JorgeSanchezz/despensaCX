@@ -1,5 +1,6 @@
 package com.example.despensacx.ui.components.listas
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,10 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.despensacx.R
 import com.example.despensacx.data.ListaEntity
+import com.example.despensacx.ui.theme.DespensaCXTheme
 import com.example.despensacx.utils.FormatUtils
 import java.util.*
 
@@ -174,5 +177,28 @@ fun ListaItem(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "ListaItem Light", showBackground = true)
+@Preview(name = "ListaItem Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun ListaItemPreview() {
+    DespensaCXTheme(dynamicColor = false) {
+        ListaItem(
+            lista = ListaEntity(
+                id = 1L,
+                nombre = "Despensa Quincenal",
+                fechaCreacion = "2026-12-29 10:30",
+                fechaModificacion = "2026-12-29 12:15",
+                archivada = false,
+                presupuestoMaximo = 2500.0
+            ),
+            total = 1845.50,
+            onClick = {},
+            onEditar = {},
+            onDuplicar = {},
+            onEliminar = {}
+        )
     }
 }

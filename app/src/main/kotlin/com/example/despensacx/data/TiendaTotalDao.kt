@@ -16,4 +16,7 @@ interface TiendaTotalDao {
 
     @Query("SELECT * FROM tienda_totales WHERE listaId = :listaId")
     suspend fun getTotalesByListaSync(listaId: Long): List<TiendaTotalEntity>
+
+    @Query("SELECT * FROM tienda_totales")
+    fun getAllTotales(): LiveData<List<TiendaTotalEntity>>
 }

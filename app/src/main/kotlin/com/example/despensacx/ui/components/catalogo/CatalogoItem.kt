@@ -1,5 +1,6 @@
 package com.example.despensacx.ui.components.catalogo
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -21,12 +22,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.despensacx.data.CatalogoProducto
 import com.example.despensacx.model.Categoria
 import com.example.despensacx.model.UnidadMedida
 import com.example.despensacx.ui.components.BarcodeScannerView
+import com.example.despensacx.ui.theme.DespensaCXTheme
 
 @Composable
 fun CatalogoItem(producto: CatalogoProducto, onEditar: () -> Unit, onEliminar: () -> Unit) {
@@ -239,4 +242,22 @@ fun DialogCatalogo(
             TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
+}
+
+@Preview(name = "CatalogoItem Light", showBackground = true)
+@Preview(name = "CatalogoItem Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun CatalogoItemPreview() {
+    DespensaCXTheme(dynamicColor = false) {
+        CatalogoItem(
+            producto = CatalogoProducto(
+                barcode = "7501055300075",
+                nombre = "Leche Entera 1L",
+                categoria = "LACTEOS",
+                unidad = "LT"
+            ),
+            onEditar = {},
+            onEliminar = {}
+        )
+    }
 }

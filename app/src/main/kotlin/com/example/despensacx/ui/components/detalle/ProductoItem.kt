@@ -1,5 +1,6 @@
 package com.example.despensacx.ui.components.detalle
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,12 +17,15 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.despensacx.data.ProductoEntity
+import com.example.despensacx.data.TiendaEntity
 import com.example.despensacx.model.Categoria
 import com.example.despensacx.model.ProductoConTienda
 import com.example.despensacx.model.UnidadMedida
+import com.example.despensacx.ui.theme.DespensaCXTheme
 import com.example.despensacx.utils.FormatUtils
 
 @Composable
@@ -140,5 +144,58 @@ fun ProductoItem(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "ProductoItem Normal", showBackground = true)
+@Preview(name = "ProductoItem Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun ProductoItemPreview() {
+    val tienda = TiendaEntity(id = 1L, nombre = "Superama", color = "#2E7D32", fechaRegistro = "2026-12-01", orden = 0)
+    val producto = ProductoEntity(
+        id = 1L,
+        listaId = 1L,
+        tiendaId = 1L,
+        descripcion = "Leche Deslactosada 1L",
+        precio = 32.50,
+        cantidad = 2.0,
+        seleccionado = true,
+        categoria = "LACTEOS",
+        unidad = "LT"
+    )
+    DespensaCXTheme(dynamicColor = false) {
+        ProductoItem(
+            pct = ProductoConTienda(producto, tienda),
+            compactMode = false,
+            onToggle = {},
+            onEditar = {},
+            onEliminar = {}
+        )
+    }
+}
+
+@Preview(name = "ProductoItem Modo Super", showBackground = true)
+@Composable
+private fun ProductoItemCompactPreview() {
+    val tienda = TiendaEntity(id = 1L, nombre = "Superama", color = "#2E7D32", fechaRegistro = "2026-12-01", orden = 0)
+    val producto = ProductoEntity(
+        id = 2L,
+        listaId = 1L,
+        tiendaId = 1L,
+        descripcion = "Manzana Gala",
+        precio = 48.0,
+        cantidad = 1.5,
+        seleccionado = false,
+        categoria = "FRUTAS_VERDURAS",
+        unidad = "KG"
+    )
+    DespensaCXTheme(dynamicColor = false) {
+        ProductoItem(
+            pct = ProductoConTienda(producto, tienda),
+            compactMode = true,
+            onToggle = {},
+            onEditar = {},
+            onEliminar = {}
+        )
     }
 }

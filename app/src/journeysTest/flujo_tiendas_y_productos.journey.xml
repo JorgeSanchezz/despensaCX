@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Registrar tienda y agregar producto a lista">
+    <description>Valida la navegación a Gestionar Tiendas, el alta de una tienda, la entrada al detalle de una lista y el agregado de un producto con cálculo de subtotal.</description>
+    <actions xml:space="preserve">
+        <action>Tap the menu button with content description 'Más opciones'</action>
+        <action>Tap 'Gestionar Tiendas'</action>
+        <action>Verify that the screen title is 'Gestionar Tiendas'</action>
+        <action>Tap the floating action button with content description 'Nueva Tienda'</action>
+        <action>Enter 'Super Mercado' into the 'Nombre de la tienda' field</action>
+        <action>Tap the 'Guardar' button</action>
+        <action>Verify that 'Super Mercado' is visible in the stores list</action>
+        <action>Tap the back button with content description 'Atrás'</action>
+        <action>Verify that the screen title is 'Mis Listas de Compras'</action>
+        <action>Tap the floating action button with content description 'Nueva Lista'</action>
+        <action>Enter 'Compra Rapida' into the 'Nombre de la lista' field</action>
+        <action>Tap the 'Guardar' button</action>
+        <action>Tap on 'Compra Rapida'</action>
+        <action>Verify that the screen displays 'Detalle de Lista'</action>
+        <action>Tap the floating action button with content description 'Agregar Producto'</action>
+        <action>Enter 'Leche Deslactosada' into the '¿Qué vas a comprar?' field</action>
+        <action>Enter '32.50' into the 'Precio' field</action>
+        <action>Enter '2' into the 'Cant.' field</action>
+        <action>Tap the 'GUARDAR PRODUCTO' button</action>
+        <action>Verify that 'Leche Deslactosada' is visible under 'SUPER MERCADO' and total is '$65.00'</action>
+    </actions>
+</journey>

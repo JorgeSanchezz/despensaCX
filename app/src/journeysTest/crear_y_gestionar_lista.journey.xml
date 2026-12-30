@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Crear y gestionar lista de compras">
+    <description>Valida el flujo principal de creación, búsqueda, edición y eliminación de una lista de compras en DespensaCX.</description>
+    <actions xml:space="preserve">
+        <action>Verify that the top bar displays 'Mis Listas de Compras'</action>
+        <action>Tap the floating action button with content description 'Nueva Lista'</action>
+        <action>Verify that the dialog 'Nueva Lista de Compras' is visible</action>
+        <action>Enter 'Despensa Semanal' into the 'Nombre de la lista' field</action>
+        <action>Enter '1500' into the 'Presupuesto Máximo (opcional)' field</action>
+        <action>Tap the 'Guardar' button</action>
+        <action>Verify that 'Despensa Semanal' appears in the lists screen with budget '$1,500.00 MXN'</action>
+        <action>Enter 'Semanal' into the search field 'Buscar por nombre o fecha...'</action>
+        <action>Verify that 'Despensa Semanal' remains visible</action>
+        <action>Tap the clear search button with content description 'Limpiar'</action>
+        <action>Tap the delete icon on the 'Despensa Semanal' card</action>
+        <action>Tap the 'Eliminar' button in the confirmation dialog</action>
+        <action>Verify that 'Despensa Semanal' is no longer displayed</action>
+    </actions>
+</journey>

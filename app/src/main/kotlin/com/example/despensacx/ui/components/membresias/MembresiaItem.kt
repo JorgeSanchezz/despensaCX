@@ -1,5 +1,6 @@
 package com.example.despensacx.ui.components.membresias
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,11 +15,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.despensacx.data.MembresiaEntity
 import com.example.despensacx.data.TiendaEntity
+import com.example.despensacx.ui.theme.DespensaCXTheme
 
 @Composable
 fun MembresiaItem(
@@ -83,5 +86,25 @@ fun MembresiaItem(
                 Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.Red.copy(alpha = 0.6f))
             }
         }
+    }
+}
+
+@Preview(name = "MembresiaItem Light", showBackground = true)
+@Preview(name = "MembresiaItem Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun MembresiaItemPreview() {
+    DespensaCXTheme(dynamicColor = false) {
+        MembresiaItem(
+            membresia = MembresiaEntity(id = 1L, tiendaId = 1L, fotoPath = ""),
+            tienda = TiendaEntity(
+                id = 1L,
+                nombre = "Costco Wholesale",
+                color = "#F44336",
+                fechaRegistro = "2026-12-01",
+                orden = 0
+            ),
+            onClick = {},
+            onEliminar = {}
+        )
     }
 }

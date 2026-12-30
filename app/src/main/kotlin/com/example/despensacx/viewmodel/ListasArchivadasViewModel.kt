@@ -1,13 +1,11 @@
 package com.example.despensacx.viewmodel
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
-import com.example.despensacx.data.ListaDao
-import com.example.despensacx.data.ListaEntity
-import com.example.despensacx.data.ListaResumen
-import com.example.despensacx.data.ProductoDao
+import com.example.despensacx.data.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -15,13 +13,65 @@ import javax.inject.Inject
 @HiltViewModel
 class ListasArchivadasViewModel @Inject constructor(
     private val listaDao: ListaDao,
-    private val productoDao: ProductoDao
+    private val productoDao: ProductoDao,
+    private val tiendaTotalDao: TiendaTotalDao
 ) : ViewModel() {
 
     val listasArchivadas: LiveData<List<ListaEntity>> = listaDao.getListasArchivadas()
 
     val resumenesListas: LiveData<Map<Long, ListaResumen>> = productoDao.getResumenListas().map { list ->
         list.associateBy { it.listaId }
+    }
+
+    private val resumenesRaw = productoDao.getResumenListas()
+    private val totalesTiendaRaw = tiendaTotalDao.getAllTotales()
+    private val productosRaw = productoDao.getAllLiveData()
+
+    val totalesEfectivosListas: LiveData<Map<Long, Double>> = MediatorLiveData<Map<Long, Double>>().apply {
+        fun update() {
+            val listas = listasArchivadas.value ?: emptyList()
+            val resumenesMap = resumenesRaw.value?.associateBy { it.listaId } ?: emptyMap()
+            val totalesTiendaList = totalesTiendaRaw.value ?: emptyList()
+            val prodsList = productosRaw.value ?: emptyList()
+
+            val totalesTiendaMap = totalesTiendaList.groupBy { it.listaId }
+            val prodsMap = prodsList.groupBy { it.listaId }
+
+            val resultMap = mutableMapOf<Long, Double>()
+
+            for (lista in listas) {
+                if (lista.totalManual != null) {
+                    resultMap[lista.id] = lista.totalManual!!
+                } else {
+                    val listaStoreTotals = totalesTiendaMap[lista.id]?.associate { it.tiendaId to it.totalManual } ?: emptyMap()
+                    val listaProds = prodsMap[lista.id] ?: emptyList()
+
+                    if (listaStoreTotals.isEmpty()) {
+                        val res = resumenesMap[lista.id]
+                        resultMap[lista.id] = res?.let { if (it.totalSeleccionado > 0) it.totalSeleccionado else it.total } ?: 0.0
+                    } else {
+                        val prodsByStore = listaProds.groupBy { it.tiendaId }
+                        var sum = 0.0
+                        for ((tiendaId, prodsInStore) in prodsByStore) {
+                            val manualStore = listaStoreTotals[tiendaId]
+                            if (manualStore != null) {
+                                sum += manualStore
+                            } else {
+                                val selSum = prodsInStore.filter { it.seleccionado }.sumOf { it.precio * it.cantidad }
+                                sum += if (selSum > 0) selSum else prodsInStore.sumOf { it.precio * it.cantidad }
+                            }
+                        }
+                        resultMap[lista.id] = sum
+                    }
+                }
+            }
+            value = resultMap
+        }
+
+        addSource(listasArchivadas) { update() }
+        addSource(resumenesRaw) { update() }
+        addSource(totalesTiendaRaw) { update() }
+        addSource(productosRaw) { update() }
     }
 
     fun desarchivarLista(lista: ListaEntity) {
