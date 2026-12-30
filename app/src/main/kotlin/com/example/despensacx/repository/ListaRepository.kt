@@ -1,11 +1,11 @@
 package com.example.despensacx.repository
 
-import androidx.lifecycle.LiveData
 import com.example.despensacx.data.ListaDao
 import com.example.despensacx.data.ListaEntity
 import com.example.despensacx.data.ProductoDao
 import com.example.despensacx.data.ProductoEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
@@ -17,11 +17,11 @@ class ListaRepository @Inject constructor(
     private val listaDao: ListaDao,
     private val productoDao: ProductoDao
 ) {
-    fun getListasActivas(): LiveData<List<ListaEntity>> = listaDao.getListasActivas()
+    fun getListasActivas(): Flow<List<ListaEntity>> = listaDao.getListasActivas()
 
-    fun getListasArchivadas(): LiveData<List<ListaEntity>> = listaDao.getListasArchivadas()
+    fun getListasArchivadas(): Flow<List<ListaEntity>> = listaDao.getListasArchivadas()
 
-    fun getListaById(id: Long): LiveData<ListaEntity> = listaDao.getById(id)
+    fun getListaById(id: Long): Flow<ListaEntity?> = listaDao.getById(id)
 
     suspend fun getListaByIdSync(id: Long): ListaEntity? = withContext(Dispatchers.IO) {
         listaDao.getByIdSync(id)

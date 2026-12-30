@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -102,13 +101,13 @@ fun ProductoItem(
                     fontSize = if (compactMode) 20.sp else 16.sp,
                     textDecoration = textDecoration,
                     modifier = Modifier.alpha(itemAlpha),
-                    color = if (sinPrecio) Color.Red else MaterialTheme.colorScheme.onSurface
+                    color = if (sinPrecio) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )
                 if (!compactMode) {
                     Text(
                         text = "$cantStr $unidad x ${FormatUtils.formatCurrency(p.precio)}",
                         fontSize = 12.sp,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.alpha(itemAlpha)
                     )
                 }
@@ -122,7 +121,7 @@ fun ProductoItem(
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
                             modifier = Modifier.alpha(itemAlpha),
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         Text(
@@ -135,10 +134,10 @@ fun ProductoItem(
                     }
                     Row {
                         IconButton(onClick = { onEditar(p) }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Edit, contentDescription = "Editar", modifier = Modifier.size(18.dp), tint = Color.Gray)
+                            Icon(Icons.Default.Edit, contentDescription = "Editar", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { onEliminar(p) }, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Delete, contentDescription = "Eliminar", modifier = Modifier.size(18.dp), tint = Color.Red.copy(alpha = 0.6f))
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

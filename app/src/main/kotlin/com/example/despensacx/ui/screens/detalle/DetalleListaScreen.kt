@@ -1,7 +1,9 @@
 package com.example.despensacx.ui.screens.detalle
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,11 +21,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PostAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.data.ProductoEntity
 import com.example.despensacx.data.TicketFotoEntity
 import com.example.despensacx.data.TiendaEntity
@@ -45,11 +48,11 @@ fun DetalleListaScreen(
     onBack: () -> Unit,
     onNavigateToTiendas: () -> Unit
 ) {
-    val listaActual by viewModel.getLista(listaId).observeAsState()
-    val tiendas by viewModel.getTiendas().observeAsState(emptyList())
-    val productos by viewModel.getProductos(listaId).observeAsState(emptyList())
-    val ticketFotos by viewModel.getTicketFotos(listaId).observeAsState(emptyList())
-    val totalesTiendaList by viewModel.getTotalesTienda(listaId).observeAsState(emptyList())
+    val listaActual by remember(listaId) { viewModel.getLista(listaId) }.collectAsStateWithLifecycle(initialValue = null)
+    val tiendas by remember { viewModel.getTiendas() }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val productos by remember(listaId) { viewModel.getProductos(listaId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val ticketFotos by remember(listaId) { viewModel.getTicketFotos(listaId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val totalesTiendaList by remember(listaId) { viewModel.getTotalesTienda(listaId) }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val totalesTiendaMap = remember(totalesTiendaList) {
         totalesTiendaList.associate { it.tiendaId to it.totalManual }
@@ -82,6 +85,31 @@ fun DetalleListaScreen(
         if (success && photoUriByCamera != null && pendingTiendaIdForPhoto != -1L) {
             viewModel.guardarFotoTicket(listaId, pendingTiendaIdForPhoto, photoUriByCamera.toString())
             Toast.makeText(context, "Foto del ticket guardada", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val uri = photoUriByCamera
+            if (uri != null && pendingTiendaIdForPhoto != -1L) {
+                cameraLauncher.launch(uri)
+            }
+        } else {
+            Toast.makeText(context, "El permiso de cámara es necesario para tomar fotos", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun launchTicketCamera(tiendaId: Long) {
+        capturarFotoTicket(context, tiendaId) { uri, tId ->
+            photoUriByCamera = uri
+            pendingTiendaIdForPhoto = tId
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                cameraLauncher.launch(uri)
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         }
     }
 
@@ -146,11 +174,7 @@ fun DetalleListaScreen(
                     if (tiendasEnUsoIds.isEmpty()) {
                         Toast.makeText(context, "No hay productos en la lista", Toast.LENGTH_SHORT).show()
                     } else if (tiendasEnUsoIds.size == 1) {
-                        capturarFotoTicket(context, tiendasEnUsoIds[0]) { uri, tId ->
-                            photoUriByCamera = uri
-                            pendingTiendaIdForPhoto = tId
-                            cameraLauncher.launch(uri)
-                        }
+                        launchTicketCamera(tiendasEnUsoIds[0])
                     } else {
                         showStorePickerForPhoto = true
                     }
@@ -379,11 +403,7 @@ fun DetalleListaScreen(
         SeleccionarTiendaParaFotoDialog(
             agrupado = agrupado,
             onSelectTienda = { tiendaId ->
-                capturarFotoTicket(context, tiendaId) { uri, tId ->
-                    photoUriByCamera = uri
-                    pendingTiendaIdForPhoto = tId
-                    cameraLauncher.launch(uri)
-                }
+                launchTicketCamera(tiendaId)
             },
             onDismiss = { showStorePickerForPhoto = false }
         )

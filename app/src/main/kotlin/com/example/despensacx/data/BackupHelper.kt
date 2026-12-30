@@ -3,10 +3,13 @@ package com.example.despensacx.data
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.room.withTransaction
 import com.google.gson.Gson
 import kotlinx.coroutines.runBlocking
-import java.io.*
-import java.util.*
+import java.io.BufferedReader
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
 
 object BackupHelper {
 
@@ -46,8 +49,8 @@ object BackupHelper {
 
     fun importarJSONFromUri(context: Context, sourceUri: Uri): Boolean {
         return try {
-            context.contentResolver.openInputStream(sourceUri)?.use { `is` ->
-                importarJSONFromInputStream(context, `is`)
+            context.contentResolver.openInputStream(sourceUri)?.use { inputStream ->
+                importarJSONFromInputStream(context, inputStream)
             } ?: false
         } catch (e: Exception) {
             Log.e("BackupHelper", "Error al importar JSON", e)
@@ -69,37 +72,39 @@ object BackupHelper {
             val mapaTiendasOldToNew = mutableMapOf<Long, Long>()
 
             runBlocking {
-                db.productoDao().deleteAll()
-                db.listaDao().deleteAll()
-                db.tiendaDao().deleteAll()
-                db.catalogoDao().deleteAll()
-                db.ticketFotoDao().deleteAll()
-                db.membresiaDao().deleteAll()
+                db.withTransaction {
+                    db.productoDao().deleteAll()
+                    db.listaDao().deleteAll()
+                    db.tiendaDao().deleteAll()
+                    db.catalogoDao().deleteAll()
+                    db.ticketFotoDao().deleteAll()
+                    db.membresiaDao().deleteAll()
 
-                container.catalogo?.forEach { db.catalogoDao().insert(it) }
-                container.tiendas?.forEach { t ->
-                    val oldId = t.id
-                    t.id = 0
-                    mapaTiendasOldToNew[oldId] = db.tiendaDao().insert(t)
-                }
-
-                container.membresias?.forEach { m ->
-                    val newTiendaId = mapaTiendasOldToNew[m.tiendaId]
-                    if (newTiendaId != null) {
-                        db.membresiaDao().insert(m.copy(id = 0, tiendaId = newTiendaId))
+                    container.catalogo?.forEach { db.catalogoDao().insert(it) }
+                    container.tiendas?.forEach { t ->
+                        val oldId = t.id
+                        t.id = 0
+                        mapaTiendasOldToNew[oldId] = db.tiendaDao().insert(t)
                     }
-                }
 
-                container.listas?.forEach { l ->
-                    val oldListaId = l.id
-                    l.id = 0
-                    val newListaId = db.listaDao().insert(l)
+                    container.membresias?.forEach { m ->
+                        val newTiendaId = mapaTiendasOldToNew[m.tiendaId]
+                        if (newTiendaId != null) {
+                            db.membresiaDao().insert(m.copy(id = 0, tiendaId = newTiendaId))
+                        }
+                    }
 
-                    container.productos?.filter { it.listaId == oldListaId }?.forEach { p ->
-                        p.id = 0
-                        p.listaId = newListaId
-                        p.tiendaId = mapaTiendasOldToNew[p.tiendaId] ?: p.tiendaId
-                        db.productoDao().insert(p)
+                    container.listas?.forEach { l ->
+                        val oldListaId = l.id
+                        l.id = 0
+                        val newListaId = db.listaDao().insert(l)
+
+                        container.productos?.filter { it.listaId == oldListaId }?.forEach { p ->
+                            p.id = 0
+                            p.listaId = newListaId
+                            p.tiendaId = mapaTiendasOldToNew[p.tiendaId] ?: p.tiendaId
+                            db.productoDao().insert(p)
+                        }
                     }
                 }
             }

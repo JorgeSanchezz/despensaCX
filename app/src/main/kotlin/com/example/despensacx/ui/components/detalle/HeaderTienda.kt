@@ -51,7 +51,7 @@ fun HeaderTienda(
             Icon(
                 imageVector = if (isCollapsed) Icons.Default.ChevronRight else Icons.Default.ExpandMore,
                 contentDescription = if (isCollapsed) "Expandir" else "Colapsar",
-                tint = Color.Gray,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
             
@@ -116,7 +116,7 @@ fun HeaderTienda(
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Editar total manual",
-                            tint = Color.Gray,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
                         )
                     }

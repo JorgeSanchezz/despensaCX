@@ -1,6 +1,11 @@
 package com.example.despensacx.ui.components.catalogo
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -20,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.despensacx.data.CatalogoProducto
 import com.example.despensacx.model.Categoria
 import com.example.despensacx.model.UnidadMedida
@@ -70,7 +77,7 @@ fun CatalogoItem(producto: CatalogoProducto, onEditar: () -> Unit, onEliminar: (
                 Text(
                     text = "Código: ${producto.barcode}",
                     fontSize = 12.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = onEditar) {
@@ -90,12 +97,23 @@ fun DialogCatalogo(
     onDismiss: () -> Unit,
     onConfirm: (CatalogoProducto) -> Unit
 ) {
+    val context = LocalContext.current
     var barcode by remember { mutableStateOf(producto?.barcode ?: "") }
     var nombre by remember { mutableStateOf(producto?.nombre ?: "") }
     var categoria by remember { mutableStateOf(producto?.categoria ?: "GENERAL") }
     var unidad by remember { mutableStateOf(producto?.unidad ?: "PZA") }
     var showScanner by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            showScanner = true
+        } else {
+            Toast.makeText(context, "El permiso de cámara es necesario para el escáner", Toast.LENGTH_LONG).show()
+        }
+    }
 
     if (showScanner) {
         AlertDialog(
@@ -175,7 +193,13 @@ fun DialogCatalogo(
                         shape = RoundedCornerShape(12.dp)
                     )
                     if (producto == null) {
-                        IconButton(onClick = { showScanner = true }) {
+                        IconButton(onClick = {
+                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                showScanner = true
+                            } else {
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        }) {
                             Icon(Icons.Default.QrCodeScanner, contentDescription = "Escanear")
                         }
                     }

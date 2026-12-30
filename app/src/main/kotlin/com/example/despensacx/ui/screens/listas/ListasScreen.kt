@@ -13,11 +13,11 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.data.ListaEntity
 import com.example.despensacx.ui.components.EmptyState
 import com.example.despensacx.ui.components.listas.SwipeableListaItem
@@ -38,9 +38,9 @@ fun MainScreen(
     onNavigateToComparador: () -> Unit,
     onNavigateToDetalle: (Long) -> Unit
 ) {
-    val listasActivas by viewModel.listasActivas.observeAsState(emptyList())
-    val resumenes by viewModel.resumenesListas.observeAsState(emptyMap())
-    val totalesEfectivos by viewModel.totalesEfectivosListas.observeAsState(emptyMap())
+    val listasActivas by viewModel.listasActivas.collectAsStateWithLifecycle()
+    val resumenes by viewModel.resumenesListas.collectAsStateWithLifecycle()
+    val totalesEfectivos by viewModel.totalesEfectivosListas.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
     var ordenActual by remember { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }

@@ -1,7 +1,7 @@
 package com.example.despensacx.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 data class ListaResumen(
     val listaId: Long,
@@ -25,7 +25,7 @@ interface ProductoDao {
     suspend fun deleteSeleccionadosByLista(listaId: Long)
 
     @Query("SELECT * FROM productos WHERE listaId = :listaId")
-    fun getProductosByLista(listaId: Long): LiveData<List<ProductoEntity>>
+    fun getProductosByLista(listaId: Long): Flow<List<ProductoEntity>>
 
     @Query("SELECT * FROM productos WHERE listaId = :listaId")
     fun getProductosByListaSync(listaId: Long): List<ProductoEntity>
@@ -37,7 +37,7 @@ interface ProductoDao {
     fun getAllSync(): List<ProductoEntity>
 
     @Query("SELECT * FROM productos")
-    fun getAllLiveData(): LiveData<List<ProductoEntity>>
+    fun getAllFlow(): Flow<List<ProductoEntity>>
 
     @Query("""
         SELECT 
@@ -49,7 +49,7 @@ interface ProductoDao {
         LEFT JOIN productos p ON l.id = p.listaId
         GROUP BY l.id
     """)
-    fun getResumenListas(): LiveData<List<ListaResumen>>
+    fun getResumenListas(): Flow<List<ListaResumen>>
 
     @Query("DELETE FROM productos")
     suspend fun deleteAll()

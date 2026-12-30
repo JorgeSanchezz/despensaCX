@@ -1,7 +1,7 @@
 package com.example.despensacx.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TiendaTotalDao {
@@ -12,11 +12,14 @@ interface TiendaTotalDao {
     suspend fun delete(listaId: Long, tiendaId: Long)
 
     @Query("SELECT * FROM tienda_totales WHERE listaId = :listaId")
-    fun getTotalesByLista(listaId: Long): LiveData<List<TiendaTotalEntity>>
+    fun getTotalesByLista(listaId: Long): Flow<List<TiendaTotalEntity>>
 
     @Query("SELECT * FROM tienda_totales WHERE listaId = :listaId")
     suspend fun getTotalesByListaSync(listaId: Long): List<TiendaTotalEntity>
 
     @Query("SELECT * FROM tienda_totales")
-    fun getAllTotales(): LiveData<List<TiendaTotalEntity>>
+    fun getAllTotales(): Flow<List<TiendaTotalEntity>>
+
+    @Query("SELECT * FROM tienda_totales")
+    fun getAllTotalesSync(): List<TiendaTotalEntity>
 }

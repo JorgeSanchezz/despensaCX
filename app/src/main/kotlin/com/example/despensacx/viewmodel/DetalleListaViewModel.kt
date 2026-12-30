@@ -1,11 +1,11 @@
 package com.example.despensacx.viewmodel
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.despensacx.data.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -22,11 +22,11 @@ class DetalleListaViewModel @Inject constructor(
     private val tiendaTotalDao: TiendaTotalDao
 ) : ViewModel() {
 
-    fun getLista(id: Long): LiveData<ListaEntity> = listaDao.getById(id)
-    fun getTiendas(): LiveData<List<TiendaEntity>> = tiendaDao.getAllTiendas()
-    fun getProductos(listaId: Long): LiveData<List<ProductoEntity>> = productoDao.getProductosByLista(listaId)
-    fun getTicketFotos(listaId: Long): LiveData<List<TicketFotoEntity>> = ticketFotoDao.getFotosByLista(listaId)
-    fun getTotalesTienda(listaId: Long): LiveData<List<TiendaTotalEntity>> = tiendaTotalDao.getTotalesByLista(listaId)
+    fun getLista(id: Long): Flow<ListaEntity?> = listaDao.getById(id)
+    fun getTiendas(): Flow<List<TiendaEntity>> = tiendaDao.getAllTiendas()
+    fun getProductos(listaId: Long): Flow<List<ProductoEntity>> = productoDao.getProductosByLista(listaId)
+    fun getTicketFotos(listaId: Long): Flow<List<TicketFotoEntity>> = ticketFotoDao.getFotosByLista(listaId)
+    fun getTotalesTienda(listaId: Long): Flow<List<TiendaTotalEntity>> = tiendaTotalDao.getTotalesByLista(listaId)
 
     fun setTotalManualTienda(listaId: Long, tiendaId: Long, totalManual: Double?, lista: ListaEntity?) {
         viewModelScope.launch {
@@ -52,7 +52,7 @@ class DetalleListaViewModel @Inject constructor(
             ticketFotoDao.insert(TicketFotoEntity(listaId = listaId, tiendaId = tiendaId, fotoPath = path))
         }
     }
-    
+
     fun eliminarFotoTicket(foto: TicketFotoEntity) {
         viewModelScope.launch {
             ticketFotoDao.delete(foto)
@@ -116,7 +116,6 @@ class DetalleListaViewModel @Inject constructor(
                 p
             }
 
-            // Actualizar o insertar en el catálogo global si hay código de barras
             barcode?.let {
                 catalogoDao.insert(CatalogoProducto(it, descripcion, categoria = categoria, unidad = unidad))
             }

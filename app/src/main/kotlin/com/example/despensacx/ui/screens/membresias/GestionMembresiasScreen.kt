@@ -1,6 +1,8 @@
 package com.example.despensacx.ui.screens.membresias
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,12 +19,13 @@ import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.data.MembresiaEntity
 import com.example.despensacx.ui.components.EmptyState
 import com.example.despensacx.ui.components.membresias.MembresiaItem
@@ -36,8 +39,8 @@ fun GestionMembresiasScreen(
     viewModel: GestionMembresiasViewModel,
     onBack: () -> Unit
 ) {
-    val membresias by viewModel.membresias.observeAsState(emptyList())
-    val tiendas by viewModel.tiendas.observeAsState(emptyList())
+    val membresias by viewModel.membresias.collectAsStateWithLifecycle()
+    val tiendas by viewModel.tiendas.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var showStorePicker by remember { mutableStateOf(false) }
@@ -53,6 +56,16 @@ fun GestionMembresiasScreen(
         if (success && photoUri != null && selectedTiendaIdForPhoto != -1L) {
             viewModel.guardarMembresia(selectedTiendaIdForPhoto, photoUri.toString())
             Toast.makeText(context, "Membresía guardada", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            photoUri?.let { cameraLauncher.launch(it) }
+        } else {
+            Toast.makeText(context, "El permiso de cámara es necesario para tomar fotos", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -171,7 +184,11 @@ fun GestionMembresiasScreen(
                             showSourcePicker = false
                             val uri = generarUriMembresia(context, selectedTiendaIdForPhoto)
                             photoUri = uri
-                            cameraLauncher.launch(uri)
+                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                cameraLauncher.launch(uri)
+                            } else {
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {

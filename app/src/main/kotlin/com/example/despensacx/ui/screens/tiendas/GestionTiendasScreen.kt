@@ -9,9 +9,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.data.TiendaEntity
 import com.example.despensacx.ui.components.EmptyState
 import com.example.despensacx.ui.components.tiendas.DialogTienda
@@ -24,7 +24,7 @@ fun GestionTiendasScreen(
     viewModel: GestionTiendasViewModel,
     onBack: () -> Unit
 ) {
-    val tiendas by viewModel.tiendas.observeAsState(emptyList())
+    val tiendas by viewModel.tiendas.collectAsStateWithLifecycle()
     var showDialog by remember { mutableStateOf(false) }
     var tiendaParaEditar by remember { mutableStateOf<TiendaEntity?>(null) }
     var showDeleteConfirm by remember { mutableStateOf<TiendaEntity?>(null) }

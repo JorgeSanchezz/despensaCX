@@ -17,16 +17,15 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.model.EstadisticaModel
 import com.example.despensacx.ui.components.EmptyState
 import com.example.despensacx.ui.theme.DespensaCXTheme
@@ -40,8 +39,8 @@ fun EstadisticasScreen(
     viewModel: EstadisticasViewModel,
     onBack: () -> Unit
 ) {
-    val anios by viewModel.estadisticas.observeAsState(emptyList<EstadisticaModel.AnnoModel>())
-    val loading by viewModel.loading.observeAsState(true)
+    val anios by viewModel.estadisticas.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     var selectedAnio by remember { mutableStateOf<EstadisticaModel.AnnoModel?>(null) }
 
     LaunchedEffect(Unit) {
@@ -163,7 +162,7 @@ fun MonthlyBarChart(meses: List<EstadisticaModel.MesModel>) {
                 Text(
                     text = mes.mesNombre.take(3),
                     fontSize = 10.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -195,7 +194,7 @@ fun AnioItem(anio: EstadisticaModel.AnnoModel, onClick: () -> Unit) {
                 Text(
                     text = "${anio.meses.size} meses registrados",
                     fontSize = 12.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
@@ -232,7 +231,7 @@ fun MesItem(mes: EstadisticaModel.MesModel) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     mes.variacionMesAnterior?.let { variacion ->
-                        val color = if (variacion > 0) Color.Red else Color(0xFF2E7D32)
+                        val color = if (variacion > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                         val sign = if (variacion > 0) "+" else ""
                         Text(
                             text = "$sign${String.format(Locale.getDefault(), "%.1f", variacion)}% vs mes anterior",
@@ -295,7 +294,7 @@ fun MesItem(mes: EstadisticaModel.MesModel) {
                     Icon(
                         Icons.Default.ExpandMore,
                         contentDescription = null,
-                        tint = Color.LightGray,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }

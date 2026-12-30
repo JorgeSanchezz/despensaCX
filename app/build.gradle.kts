@@ -45,6 +45,22 @@ android {
         buildConfig = true
     }
 
+    // Activar con -PenableAbiSplits=true para generar APKs ligeros por arquitectura
+    // (desactivado por defecto para mantener compatibilidad con bundleRelease / AAB)
+    val enableAbiSplits = providers.gradleProperty("enableAbiSplits")
+        .map { it.toBoolean() }
+        .getOrElse(false)
+    if (enableAbiSplits) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                isUniversalApk = true
+            }
+        }
+    }
+
     testOptions {
         screenshotTests.create("screenshotTest") {
             engineVersion = libs.versions.screenshotEngine.get()
@@ -77,7 +93,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
     debugImplementation(libs.androidx.compose.ui.tooling)

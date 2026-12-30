@@ -1,11 +1,13 @@
 package com.example.despensacx.viewmodel
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.despensacx.data.CatalogoDao
 import com.example.despensacx.data.CatalogoProducto
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,7 +16,8 @@ class GestionCatalogoViewModel @Inject constructor(
     private val catalogoDao: CatalogoDao
 ) : ViewModel() {
 
-    val catalogo: LiveData<List<CatalogoProducto>> = catalogoDao.getAll()
+    val catalogo: StateFlow<List<CatalogoProducto>> = catalogoDao.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun guardarProducto(producto: CatalogoProducto) {
         viewModelScope.launch {

@@ -77,13 +77,13 @@ fun MembresiaItem(
                                 )
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(text = "Membresía Activa", fontSize = 12.sp, color = Color.Gray)
+                        Text(text = "Membresía Activa", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             
             IconButton(onClick = onEliminar) {
-                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.Red.copy(alpha = 0.6f))
+                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error)
             }
         }
     }

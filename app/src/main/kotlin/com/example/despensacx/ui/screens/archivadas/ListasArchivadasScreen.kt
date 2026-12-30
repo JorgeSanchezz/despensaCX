@@ -12,10 +12,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.despensacx.data.ListaEntity
 import com.example.despensacx.ui.components.EmptyState
 import com.example.despensacx.ui.components.listas.ListaItem
@@ -28,9 +28,9 @@ fun ListasArchivadasScreen(
     onBack: () -> Unit,
     onNavigateToDetalle: (Long) -> Unit
 ) {
-    val listasArchivadas by viewModel.listasArchivadas.observeAsState(emptyList())
-    val resumenes by viewModel.resumenesListas.observeAsState(emptyMap())
-    val totalesEfectivos by viewModel.totalesEfectivosListas.observeAsState(emptyMap())
+    val listasArchivadas by viewModel.listasArchivadas.collectAsStateWithLifecycle()
+    val resumenes by viewModel.resumenesListas.collectAsStateWithLifecycle()
+    val totalesEfectivos by viewModel.totalesEfectivosListas.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
     var showDeleteConfirm by remember { mutableStateOf<ListaEntity?>(null) }
     var showRestoreConfirm by remember { mutableStateOf<ListaEntity?>(null) }

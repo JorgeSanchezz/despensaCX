@@ -7,19 +7,18 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-
-import androidx.camera.core.ExperimentalGetImage
 
 @Composable
 fun BarcodeScannerView(
@@ -27,11 +26,27 @@ fun BarcodeScannerView(
     onBarcodeDetected: (String) -> Unit
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
+    val latestOnBarcodeDetected by rememberUpdatedState(onBarcodeDetected)
     val cameraExecutor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
+    val barcodeScanner: BarcodeScanner = remember {
+        BarcodeScanning.getClient(
+            BarcodeScannerOptions.Builder()
+                .setBarcodeFormats(
+                    Barcode.FORMAT_EAN_13,
+                    Barcode.FORMAT_EAN_8,
+                    Barcode.FORMAT_UPC_A,
+                    Barcode.FORMAT_UPC_E
+                )
+                .build()
+        )
+    }
     var cameraControl: CameraControl? by remember { mutableStateOf(null) }
     var cameraProvider: ProcessCameraProvider? by remember { mutableStateOf(null) }
-    
+
     // Para validación por consenso (evitar falsos positivos)
+    val detectionLock = remember { Any() }
     val detectionHistory = remember { mutableListOf<String>() }
 
     LaunchedEffect(torchEnabled, cameraControl) {
@@ -49,6 +64,11 @@ fun BarcodeScannerView(
                 cameraProvider?.unbindAll()
             } catch (e: Exception) {
                 Log.e("ScannerView", "Error turning off torch on dispose", e)
+            }
+            try {
+                barcodeScanner.close()
+            } catch (e: Exception) {
+                Log.e("ScannerView", "Error closing barcode scanner", e)
             }
             cameraExecutor.shutdown()
         }
@@ -71,17 +91,6 @@ fun BarcodeScannerView(
                     it.setSurfaceProvider(previewView.surfaceProvider)
                 }
 
-                val barcodeScanner = BarcodeScanning.getClient(
-                    BarcodeScannerOptions.Builder()
-                        .setBarcodeFormats(
-                            com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_13,
-                            com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_8,
-                            com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_A,
-                            com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_E
-                        )
-                        .build()
-                )
-
                 val imageAnalysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
@@ -89,14 +98,26 @@ fun BarcodeScannerView(
                         analysis.setAnalyzer(cameraExecutor) { imageProxy ->
                             processImageProxy(barcodeScanner, imageProxy) { code ->
                                 // Lógica de consenso: Necesitamos 3 detecciones idénticas
-                                detectionHistory.add(code)
-                                if (detectionHistory.size >= 3) {
-                                    val lastThree = detectionHistory.takeLast(3)
-                                    if (lastThree.all { it == code }) {
-                                        detectionHistory.clear()
-                                        onBarcodeDetected(code)
-                                    } else if (detectionHistory.size > 10) {
-                                        detectionHistory.removeAt(0)
+                                val confirmedCode = synchronized(detectionLock) {
+                                    detectionHistory.add(code)
+                                    if (detectionHistory.size >= 3) {
+                                        val lastThree = detectionHistory.takeLast(3)
+                                        if (lastThree.all { it == code }) {
+                                            detectionHistory.clear()
+                                            code
+                                        } else {
+                                            if (detectionHistory.size > 10) {
+                                                detectionHistory.removeAt(0)
+                                            }
+                                            null
+                                        }
+                                    } else {
+                                        null
+                                    }
+                                }
+                                if (confirmedCode != null) {
+                                    mainExecutor.execute {
+                                        latestOnBarcodeDetected(confirmedCode)
                                     }
                                 }
                             }
@@ -116,7 +137,7 @@ fun BarcodeScannerView(
                 } catch (e: Exception) {
                     Log.e("ScannerView", "Use case binding failed", e)
                 }
-            }, ContextCompat.getMainExecutor(ctx))
+            }, mainExecutor)
 
             previewView
         },
@@ -124,9 +145,9 @@ fun BarcodeScannerView(
     )
 }
 
-@androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
+@androidx.annotation.OptIn(ExperimentalGetImage::class)
 private fun processImageProxy(
-    barcodeScanner: com.google.mlkit.vision.barcode.BarcodeScanner,
+    barcodeScanner: BarcodeScanner,
     imageProxy: ImageProxy,
     onBarcodeDetected: (String) -> Unit
 ) {

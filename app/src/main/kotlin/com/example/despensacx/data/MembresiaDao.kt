@@ -1,7 +1,7 @@
 package com.example.despensacx.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MembresiaDao {
@@ -15,7 +15,7 @@ interface MembresiaDao {
     suspend fun delete(membresia: MembresiaEntity)
 
     @Query("SELECT * FROM membresias")
-    fun getAll(): LiveData<List<MembresiaEntity>>
+    fun getAll(): Flow<List<MembresiaEntity>>
 
     @Query("SELECT * FROM membresias")
     fun getAllSync(): List<MembresiaEntity>

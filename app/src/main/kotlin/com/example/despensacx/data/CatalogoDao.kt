@@ -1,7 +1,7 @@
 package com.example.despensacx.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CatalogoDao {
@@ -15,7 +15,7 @@ interface CatalogoDao {
     suspend fun delete(producto: CatalogoProducto)
 
     @Query("SELECT * FROM catalogo_productos ORDER BY nombre ASC")
-    fun getAll(): LiveData<List<CatalogoProducto>>
+    fun getAll(): Flow<List<CatalogoProducto>>
 
     @Query("SELECT * FROM catalogo_productos")
     fun getAllSync(): List<CatalogoProducto>
@@ -27,7 +27,7 @@ interface CatalogoDao {
     suspend fun getByBarcode(barcode: String): CatalogoProducto?
 
     @Query("SELECT * FROM catalogo_productos WHERE nombre LIKE '%' || :query || '%' ORDER BY nombre ASC")
-    fun searchByName(query: String): LiveData<List<CatalogoProducto>>
+    fun searchByName(query: String): Flow<List<CatalogoProducto>>
 
     @Query("""
         SELECT p.precio, t.nombre as tiendaNombre, t.id as tiendaId 

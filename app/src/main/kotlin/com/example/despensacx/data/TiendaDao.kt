@@ -1,7 +1,7 @@
 package com.example.despensacx.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TiendaDao {
@@ -15,7 +15,7 @@ interface TiendaDao {
     suspend fun delete(tienda: TiendaEntity)
 
     @Query("SELECT * FROM tiendas ORDER BY orden ASC, nombre ASC")
-    fun getAllTiendas(): LiveData<List<TiendaEntity>>
+    fun getAllTiendas(): Flow<List<TiendaEntity>>
 
     @Query("SELECT * FROM tiendas ORDER BY orden ASC, nombre ASC")
     fun getAllTiendasSync(): List<TiendaEntity>

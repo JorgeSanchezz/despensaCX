@@ -1,5 +1,10 @@
 package com.example.despensacx.ui.components.detalle
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.despensacx.data.PrecioHistorico
 import com.example.despensacx.data.ProductoEntity
 import com.example.despensacx.data.TiendaEntity
@@ -71,8 +78,22 @@ fun SheetProducto(
     var productoParaEliminar by remember { mutableStateOf<ProductoEntity?>(null) }
     val descFocusRequester = remember { FocusRequester() }
 
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            showScanner = true
+        } else {
+            Toast.makeText(context, "El permiso de cámara es necesario para el escáner", Toast.LENGTH_LONG).show()
+        }
+    }
 
     val cancelarEdicionRafaga = {
         productoEnEdicion = null
@@ -224,7 +245,16 @@ fun SheetProducto(
                     .fillMaxWidth()
                     .focusRequester(descFocusRequester),
                 trailingIcon = {
-                    IconButton(onClick = { showScanner = !showScanner }) {
+                    IconButton(onClick = {
+                        if (showScanner) {
+                            torchEnabled = false
+                            showScanner = false
+                        } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            showScanner = true
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    }) {
                         Icon(Icons.Default.QrCodeScanner, contentDescription = "Escanear")
                     }
                 },

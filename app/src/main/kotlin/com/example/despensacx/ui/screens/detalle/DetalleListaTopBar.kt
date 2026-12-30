@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -128,12 +127,12 @@ fun DetalleListaTopBar(
                                     text = (if (lista.totalManual != null) "✏️ " else "") + FormatUtils.formatCurrency(totalGeneral),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (excedido) Color.Red else MaterialTheme.colorScheme.primary
+                                    color = if (excedido) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "/ ${FormatUtils.formatCurrency(lista.presupuestoMaximo)}",
                                     fontSize = 12.sp,
-                                    color = Color.Gray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -148,8 +147,8 @@ fun DetalleListaTopBar(
                             .fillMaxWidth()
                             .height(10.dp)
                             .clip(RoundedCornerShape(5.dp)),
-                        color = if (estaExcedido) Color.Red else MaterialTheme.colorScheme.primary,
-                        trackColor = if (estaExcedido) Color.Red.copy(alpha = 0.2f) else MaterialTheme.colorScheme.primaryContainer
+                        color = if (estaExcedido) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        trackColor = if (estaExcedido) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
                     )
                 }
             }
@@ -220,7 +219,7 @@ fun DetalleListaBottomBar(
                 Text(
                     text = if (hasTotalManual) "TOTAL MANUAL (LISTA)" else "TOTAL SELECCIONADO",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -233,7 +232,7 @@ fun DetalleListaBottomBar(
                     Icon(
                         Icons.Default.Edit,
                         contentDescription = "Editar total manual de la lista",
-                        tint = Color.Gray,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }

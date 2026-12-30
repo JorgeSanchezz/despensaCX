@@ -1,9 +1,9 @@
 package com.example.despensacx.repository
 
-import androidx.lifecycle.LiveData
 import com.example.despensacx.data.ProductoDao
 import com.example.despensacx.data.ProductoEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -12,7 +12,7 @@ import javax.inject.Singleton
 class ProductoRepository @Inject constructor(
     private val productoDao: ProductoDao
 ) {
-    fun getProductosByLista(listaId: Long): LiveData<List<ProductoEntity>> =
+    fun getProductosByLista(listaId: Long): Flow<List<ProductoEntity>> =
         productoDao.getProductosByLista(listaId)
 
     suspend fun getProductosByListaSync(listaId: Long): List<ProductoEntity> =
